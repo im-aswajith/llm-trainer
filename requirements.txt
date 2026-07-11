@@ -1,0 +1,20 @@
+# Tested against these exact versions. transformers==5.13.0 in particular
+# matters: this script works around a real bug found in that version's
+# apply_chat_template(..., return_assistant_tokens_mask=True) mask-building
+# code (see the module docstring at the top of train.py for details) by not
+# depending on that feature at all -- so this should keep working even if a
+# future transformers release fixes that bug. Older transformers versions
+# (pre-4.44 or so) may not have the newer LoRA/dtype APIs this script uses
+# (e.g. `dtype=` on from_pretrained); if you hit an error there, either
+# upgrade transformers or swap `dtype=` back to `torch_dtype=`.
+torch>=2.4
+transformers==5.13.0
+peft>=0.19
+datasets>=5.0
+accelerate>=1.10
+
+# Note: trl is NOT required by this pipeline. We started with trl's
+# SFTTrainer but moved to a plain transformers.Trainer + manual label
+# masking after finding the bug mentioned above -- see train.py's module
+# docstring for the full story if you're curious or want to compare
+# approaches.
